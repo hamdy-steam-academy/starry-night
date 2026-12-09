@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry Night - Reading Adventure</title>
+<style>
+:root{--ink:#fff7e0;--gold:#ffd54a;--card:#1f2a5e;--card2:#2b3a7d;--good:#3ddc84;--bad:#ff6b6b;--accent:#ff9f43;--pink:#ff7eb6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#0b1240 0%,#1b2a6b 55%,#3b3b8f 100%);background-attachment:fixed;font-size:18px;line-height:1.5}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+#stars i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.moon{position:fixed;top:10px;right:14px;width:46px;height:46px;border-radius:50%;box-shadow:12px -4px 0 0 #fff3b0;z-index:0;opacity:.9}
+header,main,nav,footer{position:relative;z-index:1;max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 4px}
+header h1{margin:0;font-size:1.3rem;color:var(--gold);text-shadow:0 2px 0 #0006}
+.score{background:#0007;border:2px solid var(--gold);border-radius:99px;padding:3px 12px;font-weight:bold;white-space:nowrap;margin-right:56px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;background:var(--card);color:var(--ink);border:2px solid #4a5ab0;border-radius:14px;padding:6px 10px;font-size:.85rem;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--gold);color:#222;border-color:var(--gold);font-weight:bold}
+nav button .d{color:var(--good);font-weight:bold}
+main{padding:8px 12px 30px}
+.card{background:var(--card);border:2px solid #4a5ab0;border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 6px 0 #0004}
+h2{margin:.2em 0 .4em;color:var(--gold)}
+h3{margin:.2em 0;color:var(--pink)}
+.ar{direction:rtl;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#bff;display:block}
+.btn{background:var(--accent);color:#2a1500;border:0;border-radius:14px;padding:10px 16px;font-size:1rem;font-weight:bold;cursor:pointer;margin:4px 4px 4px 0;font-family:inherit;box-shadow:0 4px 0 #a55a0c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a55a0c}
+.btn.alt{background:#7fd1ff;box-shadow:0 4px 0 #2b7fa8}
+.btn.good{background:var(--good);box-shadow:0 4px 0 #1b8a4c}
+.btn.ghost{background:#0000;color:var(--ink);border:2px solid #8a98e6;box-shadow:none}
+.btn:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.home-tile{background:var(--card2);border-radius:16px;padding:12px;border:2px solid #5b6bc4;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit;font-size:1rem}
+.home-tile b{display:block;font-size:1.1rem;color:var(--gold)}
+.home-tile.done{border-color:var(--good)}
+.story{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;line-height:1.75;background:#fff8e1;color:#222;border-radius:18px;padding:16px;border:4px solid var(--gold)}
+.story p{margin:.5em 0}
+.s{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .2s}
+.s:hover{background:#ffe9a8}
+.s.now{background:#ffd54a;box-shadow:0 0 0 3px #ffd54a}
+.vw{background:#ffe27a;border-bottom:3px solid #ff9f43;font-weight:bold;cursor:help}
+.art{font-size:4rem;text-align:center;margin:0}
+.scene{background:linear-gradient(180deg,#121c5a,#3b3b8f);border-radius:16px;text-align:center;padding:10px;font-size:2.4rem;margin-bottom:10px;letter-spacing:6px}
+.bar{height:14px;background:#0006;border-radius:9px;overflow:hidden}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));width:0;transition:width .4s}
+.flip{perspective:900px;height:230px;margin:10px 0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.flip.f .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;border:3px solid var(--gold)}
+.face.front{background:linear-gradient(135deg,#ff9f43,#ff7eb6);color:#2a1030;font-size:2.2rem;font-weight:bold}
+.face.back{background:linear-gradient(135deg,#2c4cc4,#6a3fb5);transform:rotateY(180deg);font-size:1.15rem}
+.face.back .big{font-size:2.2rem;color:var(--gold)}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:3px solid #5b6bc4;border-radius:14px;padding:10px 12px;margin:7px 0;font-size:1rem;cursor:pointer;font-family:inherit}
+.opt.right{background:#145c38;border-color:var(--good)}
+.opt.wrong{background:#6b1f2a;border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:8px;padding:10px 12px;border-radius:12px;font-weight:bold}
+.fb.ok{background:#145c38;border:2px solid var(--good)}
+.fb.no{background:#6b1f2a;border:2px solid var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:var(--gold);color:#222;border:0;border-radius:99px;padding:8px 14px;font-weight:bold;font-size:1rem;cursor:pointer;font-family:inherit}
+.chip.used{opacity:.35}
+.chip.sel{outline:4px solid var(--pink)}
+.blank{display:inline-block;min-width:110px;border-bottom:4px dashed var(--gold);text-align:center;color:var(--gold);font-weight:bold;cursor:pointer;padding:0 6px}
+.blank.ok{border-bottom-style:solid;color:var(--good)}
+.blank.sel{background:#ffffff22;border-radius:6px}
+.fill{margin:12px 0;padding:10px;background:var(--card2);border-radius:14px}
+ul.ord{list-style:none;padding:0;margin:8px 0}
+ul.ord li{display:flex;align-items:center;gap:8px;background:var(--card2);border:3px solid #5b6bc4;border-radius:14px;padding:8px;margin:7px 0}
+ul.ord li.drag{opacity:.7;border-color:var(--gold);background:#3b4aa0;transform:scale(1.02)}
+ul.ord li.ok{border-color:var(--good)}
+ul.ord li.no{border-color:var(--bad)}
+.grip{font-size:1.5rem;cursor:grab;touch-action:none;padding:4px 8px;user-select:none;background:#0004;border-radius:10px}
+.ud{display:flex;flex-direction:column;gap:2px}
+.ud button{background:#0005;color:var(--ink);border:0;border-radius:6px;font-size:.8rem;padding:1px 8px;cursor:pointer}
+.num{background:var(--gold);color:#222;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex:0 0 28px}
+textarea{width:100%;min-height:170px;border-radius:14px;border:3px solid var(--gold);background:#fff8e1;color:#222;font-size:1.1rem;padding:10px;font-family:Georgia,serif}
+.small{font-size:.85rem;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vcard .w{font-size:1.6rem;font-weight:bold;color:var(--gold)}
+.pop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#222;padding:10px 18px;border-radius:99px;font-weight:bold;z-index:9;box-shadow:0 6px 20px #0008}
+.cert{border:6px double var(--gold);border-radius:20px;text-align:center;padding:18px;background:#0b124099}
+footer{text-align:center;padding:10px 10px 30px;color:#cfd6ff;font-size:.95rem}
+@media (max-width:520px){body{font-size:17px}.story{font-size:1.12rem}header h1{font-size:1.05rem}.face.front{font-size:1.8rem}}
+
+.ab{display:block;font-size:.72em;font-weight:normal;opacity:.95;font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.2}
+.sb{margin:.3em 0 .55em}
+.par{margin:.4em 0 .9em;padding-bottom:.3em;border-bottom:1px dashed #e0c878}
+.story .arl{color:#1d4f7a;font-size:1rem;font-family:"Segoe UI",Tahoma,Arial,sans-serif;margin-top:2px}
+body.noar .arl{display:none}
+.arl2{font-size:1rem;margin-top:3px}
+.fb .ar,.fb.ar{color:#fff}
+.fb.sum{background:#2b3a7d;border:2px solid #5b6bc4}
+.ar b{color:var(--gold)}
+.btn small.ab{color:#2a1500}.btn.ghost small.ab{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="stars"></div><div class="moon"></div>
+<header><h1>🌙 Starry Night</h1><div class="score" id="score">⭐ 0</div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>إعداد د. محمد حمدي<br><span class="small">Based on the reading story “Starry Night”</span></footer>
+
+<script>
+"use strict";
+/* ---------- DATA (English text copied from the textbook pages; Arabic = support) ---------- */
+const V=[
+{w:"adventure",ar:"مغامرة",ex:"It's an adventure to hike in the woods.",ax:"المشي في الغابة <b>مغامرة</b>.",q:"What kind of trip would be an adventure?",aq:"أي نوع من الرحلات يكون مغامرة؟",em:"🥾"},
+{w:"delighted",ar:"مسرور جدًا",ex:"Lin is delighted to see her grandmother.",ax:"لين <b>مسرورة جدًا</b> برؤية جدّتها.",q:"What makes you feel delighted?",aq:"ما الذي يجعلك تشعر بالسعادة الغامرة؟",em:"😄"},
+{w:"dreamed",ar:"حَلَمَ / تخيّل",ex:"Juan dreamed about being an actor.",ax:"<b>حلم</b> خوان بأن يصبح ممثّلًا.",q:"What is something you dreamed about?",aq:"ما الشيء الذي حلمتَ به؟",em:"💭"},
+{w:"enjoy",ar:"يستمتع / يحب",ex:"We enjoy playing in the pool in the summer.",ax:"نحن <b>نستمتع</b> باللعب في المسبح في الصيف.",q:"What do you enjoy doing in the summer?",aq:"ماذا تستمتع أن تفعل في الصيف؟",em:"🏊"},
+{w:"grumbled",ar:"تذمّر / تمتم بانزعاج",ex:"My brother grumbled because Mom told him to clean his room.",ax:"<b>تذمّر</b> أخي لأن أمي طلبت منه تنظيف غرفته.",q:"Name something that makes you grumble.",aq:"اذكر شيئًا يجعلك تتذمّر.",em:"😒"},
+{w:"moonlight",ar:"ضوء القمر",ex:"The moonlight is very bright when the Moon is full.",ax:"<b>ضوء القمر</b> ساطع جدًا عندما يكون القمر بدرًا.",q:"What can moonlight help you do at night?",aq:"ماذا يساعدك ضوء القمر أن تفعل ليلًا؟",em:"🌕"},
+{w:"neighbor",ar:"جار",ex:"I went across the street to play with my neighbor.",ax:"ذهبتُ عبر الشارع لألعب مع <b>جاري</b>.",q:"Tell about a neighbor you know.",aq:"حدّثنا عن جار تعرفه.",em:"🏠"},
+{w:"nighttime",ar:"وقت الليل",ex:"At nighttime you can see stars in the sky.",ax:"في <b>وقت الليل</b> يمكنك رؤية النجوم في السماء.",q:"What else can you see at nighttime?",aq:"ماذا يمكنك أن ترى أيضًا في وقت الليل؟",em:"🌃"}
+];
+const VW=V.map(v=>v.w);
+const EQ="What can we see in the sky?";
+const EQ_AR="ماذا يمكننا أن نرى في السماء؟";
+const EQ_TEXT="Read about what two girls learn when they look at the nighttime sky.";
+const EQ_TEXT_AR="اقرأ عمّا تتعلمه فتاتان عندما تنظران إلى سماء الليل.";
+const RETELL="Look at your notes and think about what happens in “Starry Night.” Retell the story's events in the order they happen.";
+const RETELL_AR="انظر إلى ملاحظاتك وفكّر فيما يحدث في «Starry Night». أعد سرد أحداث القصة بالترتيب الذي حدثت به.";
+/* each sentence = [English, Arabic] */
+const PAGES=[
+{scene:"🏠👧🏽👧🏻🌳",ar:"جوزي ولينغ صديقتان وجارتان، وتخططان للمبيت في خيمة.",p:[
+[["Josie and Ling were good friends.","كانت جوزي ولينغ صديقتين مقرّبتين."],["Ling was happy Josie was her neighbor.","كانت لينغ سعيدة لأن جوزي جارتها."],["Josie was happy Ling lived nearby, too.","وكانت جوزي سعيدة أيضًا لأن لينغ تسكن بالقرب منها."]],
+[["Josie and Ling couldn't wait for the school day to end.","لم تستطع جوزي ولينغ الانتظار حتى ينتهي اليوم الدراسي."],["They planned a sleepover at Josie's house.","خطّطتا للمبيت في بيت جوزي."],["They were going to sleep in a tent in Josie's backyard.","كانتا ستنامان في خيمة في الفناء الخلفي لبيت جوزي."]],
+[["As the class was leaving, Mr. Cortes said, “Your weekend homework is to look at the nighttime sky and explain what you saw on Monday.”","وبينما كان الصف يغادر، قال السيد كورتس: «واجبكم في نهاية الأسبوع هو أن تنظروا إلى سماء الليل وتشرحوا ما رأيتموه يوم الاثنين.»"],["The class grumbled.","تذمّر الصف."],["“Why the unhappy sounds?” Mr. Cortes asked.","«لماذا هذه الأصوات المنزعجة؟» سأل السيد كورتس."],["“It will be fun looking at the sky at night.”","«سيكون من الممتع النظر إلى السماء في الليل.»"]]]},
+{scene:"⛺🔦🌲🌌",ar:"وصلت الفتاتان إلى بيت جوزي وسعدتا بالنوم في الخارج، لكن والد جوزي طلب منهما أداء الواجب لأن الظلام بدأ.",p:[
+[["The girls arrived at Josie's house and were delighted to be sleeping outdoors.","وصلت الفتاتان إلى بيت جوزي وكانتا مسرورتين جدًا بالنوم في الهواء الطلق."],["Josie said, “I'm so happy that we get to sleep in the tent.","قالت جوزي: «أنا سعيدة جدًا لأننا سننام في الخيمة."],["It will be lots of fun.”","ستكون مليئة بالمرح.»"],["Then Ling said, “I'll get the sleeping bags and flashlights.","ثم قالت لينغ: «سأحضر أكياس النوم والمصابيح اليدوية."],["I brought flashlights so we can play games in the tent.”","أحضرتُ مصابيح يدوية لنلعب بها داخل الخيمة.»"]],
+[["Josie's dad poked his head inside the tent.","أدخل والد جوزي رأسه إلى الخيمة."],["“Girls, it is a good time to do your homework now because it is getting dark,” he said.","قال: «يا فتيات، هذا وقت مناسب لأداء واجبكما الآن لأن الظلام بدأ.»"],["“Awww,” they both complained.","«آآآه»، اشتكت الاثنتان."],["“Dad,” said Josie, “do we have to, now?”","قالت جوزي: «أبي، هل يجب أن نفعل ذلك الآن؟»"],["“Yes, I already set up the telescope.”","«نعم، لقد جهّزتُ التلسكوب بالفعل.»"]]]},
+{scene:"🔭🌙✨⭐",ar:"رأت جوزي الهلال، وأراهما الأب مجموعة نجوم تُسمّى الدب الأكبر.",p:[
+[["Ling said, “I hope this won't take too long.”","قالت لينغ: «آمل ألّا يستغرق هذا وقتًا طويلًا.»"],["Josie looked up and spotted a crescent moon.","نظرت جوزي إلى الأعلى ولمحت هلالًا."],["“Did you know the moon's light comes from the Sun?” said Josie.","قالت جوزي: «هل تعلمين أن ضوء القمر يأتي من الشمس؟»"],["“It's funny that it's called moonlight.”","«من الطريف أنه يُسمّى ضوء القمر.»"],["“Yes,” said Ling, who was still thinking about playing in the tent.","«نعم»، قالت لينغ، وهي ما تزال تفكّر في اللعب داخل الخيمة."]],
+[["Josie's dad smiled at the girls and said, “See the stars in the sky?","ابتسم والد جوزي للفتاتين وقال: «هل ترين النجوم في السماء؟"],["Those points of bright light can form shapes.”","هذه النقاط من الضوء الساطع يمكن أن تكوّن أشكالًا.»"]],
+[["“You can see the Big Dipper,” he said.","قال: «يمكنكما رؤية الدب الأكبر."],["“It's a group of stars that look like a giant spoon in the sky.”","إنه مجموعة نجوم تشبه ملعقة عملاقة في السماء.»"]]]},
+{scene:"🔭👨‍🔬☄️🌠",ar:"نظروا من التلسكوب ورأوا نجومًا كثيرة، ورأت لينغ شهابًا.",p:[
+[["Josie's dad showed her how to look through the telescope.","أراها والد جوزي كيف تنظر من خلال التلسكوب."],["“Wow, that's more stars than I ever dreamed of.","«يا للعجب، هذه نجوم أكثر مما حلمتُ به يومًا."],["I never imagined there could be so many.”","لم أتخيّل أبدًا أنها قد تكون بهذا العدد.»"]],
+[["It was Ling's turn to look.","جاء دور لينغ لتنظر."],["Ling cried out, “I see a bright light moving in the sky!”","صاحت لينغ: «أرى ضوءًا ساطعًا يتحرك في السماء!»"]],
+[["“That's a shooting star!” said Josie's dad.","«هذا شهاب!» قال والد جوزي."]],
+[["“This is fun,” said Ling.","«هذا ممتع»، قالت لينغ."],["“I really enjoy looking at the stars.”","«أنا أستمتع حقًا بالنظر إلى النجوم.»"]]]},
+{scene:"🌙⛺😊🌟",ar:"أرادت الفتاتان أن تستمرا في النظر؛ كانت ليلة مغامرة ومثيرة.",p:[
+[["“I think we've seen enough of the nighttime sky,” said Josie's dad.","«أظن أننا رأينا من سماء الليل ما يكفي»، قال والد جوزي."],["“You girls can go play now.”","«يمكنكما الذهاب للعب الآن.»"]],
+[["“Aw, Dad, can't we keep looking?” asked Josie.","«آه يا أبي، ألا يمكننا أن نستمر في النظر؟» سألت جوزي."],["“This is really fun.”","«هذا ممتع حقًا.»"]],
+[["“Yes,” said Ling.","«نعم»، قالت لينغ."],["“We have had an adventure already, and we haven't even played in the tent yet!”","«لقد خضنا مغامرة بالفعل، ولم نلعب في الخيمة بعد!»"]],
+[["“You're right, Ling,” said Josie.","«معكِ حق يا لينغ»، قالت جوزي."],["“This has been one exciting night.”","«كانت هذه ليلة مثيرة.»"]]]}
+];
+const EVENTS=[
+["Josie and Ling plan a sleepover in a tent in Josie's backyard.","جوزي ولينغ تخطّطان للمبيت في خيمة في فناء بيت جوزي."],
+["Mr. Cortes gives the class homework: look at the nighttime sky. The class grumbles.","السيد كورتس يعطي الصف واجبًا: النظر إلى سماء الليل. فيتذمّر الصف."],
+["The girls arrive and are delighted to sleep outdoors.","تصل الفتاتان وتسعدان بالنوم في الخارج."],
+["Josie's dad says it is time for homework because it is getting dark. He has set up the telescope.","والد جوزي يقول إنه وقت الواجب لأن الظلام بدأ. وقد جهّز التلسكوب."],
+["Josie spots a crescent moon, and her dad shows them the Big Dipper.","جوزي تلمح الهلال، ووالدها يريهما الدب الأكبر."],
+["Everyone looks through the telescope. Ling sees a shooting star.","الجميع ينظرون من التلسكوب. ولينغ ترى شهابًا."],
+["The girls say it has been an adventure and ask to keep looking at the stars.","تقول الفتاتان إنها كانت مغامرة وتطلبان الاستمرار في النظر إلى النجوم."]
+];
+/* English question + options; Arabic feedback (y = why right, n = why wrong) */
+const QUIZ=[
+{q:"Who are the two girls in the story?",o:["Josie and Ling","Josie and Mr. Cortes","Ling and Juan","Mr. Cortes and Ling"],a:0,
+ y:"أحسنت! الفتاتان هما جوزي ولينغ، وهما صديقتان وجارتان.",
+ n:["","لا. السيد كورتس هو المعلّم، وليس إحدى الفتاتين.","لا. خوان موجود في صفحة المفردات، وليس في القصة.","لا. السيد كورتس رجل، والقصة عن فتاتين."]},
+{q:"Where did the girls plan to sleep?",o:["In a tent in Josie's backyard","In Ling's bedroom","At school","In a car"],a:0,
+ y:"صحيح! «They were going to sleep in a tent in Josie's backyard». أي في خيمة في الفناء الخلفي لبيت جوزي.",
+ n:["","لا. المبيت كان في بيت جوزي، وليس في غرفة لينغ.","لا. انتهى اليوم الدراسي أولًا ثم ذهبتا إلى بيت جوزي.","لا. لا أحد ينام في سيارة في هذه القصة."]},
+{q:"Why did the class grumble?",o:["They got weekend homework","School was ending","They did not like the stars","They were sleepy"],a:0,
+ y:"أحسنت! أعطى السيد كورتس واجبًا لنهاية الأسبوع فأصدر الصف أصواتًا منزعجة. grumble تعني يتذمّر.",
+ n:["","لا. الأطفال كانوا ينتظرون انتهاء المدرسة بفارغ الصبر وكانوا سعداء بذلك.","لا. السيد كورتس قال إن النظر إلى السماء ممتع. المشكلة كانت الواجب.","لا. القصة لا تقول إنهم كانوا نعسانين."]},
+{q:"Why did Josie's dad say it was a good time to do homework?",o:["Because it was getting dark","Because it was lunchtime","Because it was raining","Because it was morning"],a:0,
+ y:"صحيح! نرى النجوم عندما يحلّ الظلام: «because it is getting dark».",
+ n:["","لا. القصة عن الليل وليست عن وقت الغداء.","لا. السماء كانت صافية، ورأوا القمر والنجوم.","لا. كان الوقت مساءً والظلام يزداد."]},
+{q:"Where does the moon's light come from?",o:["From the Sun","From the Earth","From a flashlight","From the Big Dipper"],a:0,
+ y:"أحسنت! قالت جوزي: «the moon's light comes from the Sun». أي أن ضوء القمر يأتي من الشمس.",
+ n:["","لا. الأرض لا تصنع ضوء القمر في القصة.","لا. المصابيح اليدوية كانت للعب داخل الخيمة.","لا. الدب الأكبر مجموعة نجوم تشبه ملعقة عملاقة."]},
+{q:"What is the Big Dipper?",o:["A group of stars that looks like a giant spoon","A kind of telescope","A planet","A tent"],a:0,
+ y:"صحيح! قال والد جوزي: «a group of stars that look like a giant spoon». مجموعة نجوم تشبه ملعقة كبيرة.",
+ n:["","لا. التلسكوب هو ما نظروا من خلاله.","لا. الكوكب ليس مجموعة نجوم.","لا. الخيمة هي مكان نومهما."]},
+{q:"What did Ling see through the telescope?",o:["A bright light moving in the sky","A big spoon","Her neighbor","The Sun"],a:0,
+ y:"أحسنت! كان شهابًا. صاحت لينغ: «I see a bright light moving in the sky!»",
+ n:["","لا. الدب الأكبر يشبه الملعقة فقط، وهو مصنوع من النجوم.","لا. جارتها هي جوزي، وكانت تقف بجانبها.","لا. كان الوقت ليلًا فلا يمكن رؤية الشمس."]},
+{q:"“That's more stars than I ever dreamed of.” What does Josie's dad mean?",o:["There are many more stars than he imagined","He had a dream last night","He is sleeping","He does not like stars"],a:0,
+ y:"صحيح! الجملة التالية تساعدنا: «I never imagined there could be so many». أي لم أتخيّل أنها كثيرة هكذا.",
+ n:["","ليس تمامًا. هنا dreamed of تعني «تخيّل»، وليس حلمًا أثناء النوم.","لا. هو مستيقظ ويُري الفتاتين التلسكوب.","لا. هو مندهش، أي أنه يحب النجوم كثيرًا."]},
+{q:"Why did the girls want to keep looking at the sky at the end?",o:["It was really fun, like an adventure","They were scared","They had homework to do","The telescope was broken"],a:0,
+ y:"أحسنت! قالت جوزي: «This is really fun» وقالت لينغ: «We have had an adventure already».",
+ n:["","لا. قالتا إن الأمر ممتع ومثير، ولم تقولا إنهما خائفتان.","لا. الأب قال إنهم انتهوا من النظر، والواجب كان النظر إلى السماء.","لا. التلسكوب كان يعمل جيدًا."]}
+];
+const FINAL=[
+{q:"Which word means “very happy”?",o:["delighted","grumbled","nighttime","neighbor"],a:0,y:"صحيح! delighted تعني مسرور جدًا.",n:["","لا. grumbled تعني أصدر أصواتًا منزعجة.","لا. nighttime تعني وقت الليل.","لا. neighbor تعني جار."]},
+{q:"“Josie was happy Ling lived nearby.” Ling is Josie's...",o:["neighbor","telescope","adventure","moonlight"],a:0,y:"أحسنت! الجار هو من يسكن بالقرب منك.",n:["","لا. التلسكوب أداة نرى بها الأشياء البعيدة.","لا. المغامرة حدث مثير.","لا. ضوء القمر هو الضوء القادم من القمر."]},
+{q:"What does “moonlight” mean?",o:["The light from the Moon","A flashlight","A kind of star","A tent"],a:0,y:"صحيح! moonlight = ضوء القمر. وفي القصة هو يأتي من الشمس.",n:["","لا. المصباح اليدوي مصباح صغير تحمله بيدك.","لا. القمر ليس نجمًا.","لا. الخيمة هي مكان النوم."]},
+{q:"Choose the word: “We have had an ___ already.”",o:["adventure","neighbor","grumbled","moonlight"],a:0,y:"أحسنت! adventure تعني مغامرة، وتأتي بعد an.",n:["","لا. «an neighbor» لا تصح لغويًا ولا تناسب المعنى.","لا. grumbled فعل ولا تأتي بعد an.","لا. لا نقول «we have had moonlight» بمعنى حدث مثير."]},
+{q:"What happened FIRST in the story?",o:["Josie and Ling planned a sleepover","Ling saw a shooting star","The girls asked to keep looking","Josie's dad set up the telescope"],a:0,y:"صحيح! تبدأ القصة بتخطيط الفتاتين للمبيت.",n:["","لا. الشهاب يظهر قرب النهاية.","لا. هذا آخر جزء في القصة.","لا. هذا يحدث بعد وصول الفتاتين إلى بيت جوزي."]},
+{q:"What did Josie's dad show the girls in the sky?",o:["The Big Dipper","A rocket","A kite","A plane"],a:0,y:"أحسنت! الدب الأكبر Big Dipper يشبه ملعقة عملاقة.",n:["","لا. لا يوجد صاروخ في القصة.","لا. لا توجد طائرة ورقية في القصة.","لا. لا توجد طائرة في القصة. لينغ رأت شهابًا."]},
+{q:"Why did Ling say, “This is fun”?",o:["She enjoyed looking at the stars","She was sleepy","She was scared","She wanted homework"],a:0,y:"صحيح! «I really enjoy looking at the stars». enjoy تعني يستمتع.",n:["","لا. لم تقل إنها نعسانة.","لا. كانت متحمسة وليست خائفة.","لا. في البداية تذمّرتا من الواجب، لكنهما بعد ذلك استمتعتا."]},
+{q:"What is the best answer to: What can we see in the sky?",o:["The Moon, stars, the Big Dipper and a shooting star","Only the Sun","Only clouds","Nothing"],a:0,y:"أحسنت! في سماء الليل رأت الفتاتان كل هذه الأشياء.",n:["","ليس الشمس فقط. في الليل نرى القمر والنجوم أيضًا.","لا. القصة تتحدث عن القمر والنجوم.","لا. هناك الكثير لنراه!"]}
+];
+const NAV=[["home","🏠 Home","الرئيسية"],["read","📖 Read","اقرأ"],["words","🔊 Words","الكلمات"],["cards","🃏 Cards","بطاقات"],["fill","✏️ Fill","أكمل"],["order","🔢 Order","رتّب"],["quiz","❓ Quiz","أسئلة"],["think","💭 Think","فكّر"],["retell","📝 Retell","أعد السرد"],["final","🏆 Final","الاختبار"]];
+const B=(en,ar)=>en+'<small class="ab">'+ar+'</small>';
+
+/* ---------- STATE ---------- */
+const LS="starrynight.v1";
+let S={stars:{},text:{},flags:{},hideAr:false};
+try{const x=JSON.parse(localStorage.getItem(LS));if(x&&x.stars)S=Object.assign(S,x)}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function total(){return Object.keys(S.stars).length}
+function award(k,msg){if(!S.stars[k]){S.stars[k]=1;save();updScore();pop(msg||"⭐ +1 نجمة!")}}
+function updScore(){document.getElementById("score").textContent="⭐ "+total()}
+function pop(t){const d=document.createElement("div");d.className="pop";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+function flag(k){S.flags[k]=1;save();drawNav()}
+function applyAr(){document.body.classList.toggle("noar",!!S.hideAr);const b=document.getElementById("artog");if(b)b.textContent=S.hideAr?"إظهار الترجمة 👁":"إخفاء الترجمة 🙈"}
+
+/* ---------- SPEECH ---------- */
+const SY=window.speechSynthesis;
+let slow=false,speakToken=0,voice=null,voiceAr=null;
+function pickVoice(){if(!SY)return;const vs=SY.getVoices();voice=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/female|samantha|google|zira|aria|jenny/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;voiceAr=vs.find(v=>/^ar/i.test(v.lang))||null}
+if(SY){pickVoice();SY.onvoiceschanged=pickVoice}
+function plain(t){return t.replace(/[“”]/g,'"').replace(/[‘’]/g,"'")}
+function say(text,done,lang){
+  const my=++speakToken;let finished=false,tm=null;
+  const fin=()=>{if(finished||my!==speakToken)return;finished=true;clearTimeout(tm);done&&done()};
+  const r=slow?0.6:0.88;
+  const est=Math.max(1200,plain(text).split(/\s+/).length*(slow?700:480)+700);
+  tm=setTimeout(fin,est+2500);
+  if(!SY){clearTimeout(tm);tm=setTimeout(fin,est);return}
+  try{SY.cancel();const u=new SpeechSynthesisUtterance(plain(text));u.lang=lang||"en-US";u.rate=lang?0.9:r;u.pitch=1.05;if(lang){if(voiceAr)u.voice=voiceAr}else if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;SY.speak(u)}catch(e){clearTimeout(tm);tm=setTimeout(fin,est)}
+}
+function stopSay(){speakToken++;try{SY&&SY.cancel()}catch(e){}}
+const supportsTTS=!!SY;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function norm(t){return t.toLowerCase().replace(/[^a-z' ]/g,"").replace(/\s+/g," ").trim()}
+function listen(cb){
+  if(!SR){cb({unsupported:true});return}
+  let rec;try{rec=new SR()}catch(e){cb({unsupported:true});return}
+  rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=4;
+  let got=false;
+  rec.onresult=e=>{got=true;const alts=[];for(const a of e.results[0])alts.push(a.transcript);cb({heard:alts[0],alts})};
+  rec.onerror=e=>{if(!got){got=true;cb({error:e.error})}};
+  rec.onend=()=>{if(!got){got=true;cb({error:"no-speech"})}};
+  try{rec.start()}catch(e){got=true;cb({error:"start"})}
+}
+function scoreSpeech(target,alts){
+  const t=norm(target).split(" ");let best=0,bestH="";
+  for(const a of alts){const h=norm(a).split(" ");let hit=0;t.forEach(w=>{if(h.includes(w))hit++});const p=hit/t.length;if(p>best){best=p;bestH=a}}
+  return {p:best,heard:bestH||alts[0]};
+}
+function practiseBox(target,key,out){
+  out.innerHTML='<span class="small">🎤 أنا أسمعك... انطق الآن! (Listening...)</span>';
+  listen(r=>{
+    if(r.unsupported){out.innerHTML='<div class="fb no">هذا المتصفح لا يستطيع سماع صوتك. اضغط 🔊 للاستماع، ثم انطق بصوت عالٍ، ثم اضغط «قلتها».</div><button class="btn good say-ok">'+B("I said it ✔","قلتها ✔")+'</button>';
+      out.querySelector(".say-ok").onclick=()=>{award(key,"⭐ تدريب رائع!");out.innerHTML='<div class="fb ok">أحسنت على التدريب! 👏</div>'};return}
+    if(r.error){out.innerHTML='<div class="fb no">لم أسمعك. تأكد من الميكروفون وحاول مرة أخرى.</div>';return}
+    const s=scoreSpeech(target,r.alts);
+    if(s.p>=0.8){award(key,"⭐ نطق ممتاز!");out.innerHTML='<div class="fb ok">🎉 ممتاز! سمعتُ: “'+esc(s.heard)+'”</div>'}
+    else out.innerHTML='<div class="fb no">سمعتُ: “'+esc(s.heard)+'”. استمع مرة أخرى بالسرعة البطيئة 🐢 وحاول من جديد. أنت تستطيع!</div>';
+  });
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function hl(sentence){
+  let h=esc(sentence);
+  VW.forEach(w=>{h=h.replace(new RegExp("\\b"+w+"\\b","gi"),m=>'<span class="vw" data-w="'+w+'">'+m+'</span>')});
+  return h;
+}
+
+/* ---------- ROUTER ---------- */
+const app=document.getElementById("app");
+let cur="home";
+function drawNav(){
+  document.getElementById("nav").innerHTML=NAV.map(([k,l,a])=>'<button class="'+(cur===k?"on":"")+'" data-k="'+k+'">'+l+(S.flags[k]?' <span class="d">✓</span>':"")+'<small class="ab">'+a+'</small></button>').join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.k));
+}
+function go(k){stopSay();playing=false;cur=k;if(location.hash.slice(1)!==k)location.hash=k;drawNav();app.innerHTML="";(R[k]||R.home)();window.scrollTo(0,0);const n=document.querySelector("#nav button.on");n&&n.scrollIntoView&&n.scrollIntoView({inline:"center",block:"nearest"})}
+window.addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(R[k]&&k!==cur)go(k)});
+
+const R={};
+let pg=0,playing=false,flatIdx=[];
+R.home=function(){
+  const prog=Math.round(Object.keys(S.flags).length/9*100);
+  app.innerHTML=`<div class="card"><div class="art">🌙⭐</div>
+  <h2>مرحبًا يا سادن! 👋</h2>
+  <p>Welcome to <b>Starry Night</b>! Read the story, learn the words, play the games and earn stars ⭐.</p>
+  <span class="ar">أهلًا بك في قصة «ليلة مرصّعة بالنجوم». اقرأ القصة، تعلّم الكلمات، العب واجمع النجوم! النص الإنجليزي هو ما تقرأه وتسمعه، والعربية تساعدك على الفهم.</span>
+  <div class="card" style="background:var(--card2)"><h3>Essential Question: ${esc(EQ)}</h3><div>${esc(EQ_TEXT)}</div><span class="ar">السؤال الأساسي: ${EQ_AR} ${EQ_TEXT_AR}</span>
+  <button class="btn alt" id="eqsay">${B("🔊 Listen","استمع")}</button></div>
+  <div class="bar"><div style="width:${prog}%"></div></div><div class="small">رحلتك: ${prog}% · النجوم: ${total()}</div>
+  <div class="row" style="margin-top:8px"><button class="btn good" id="start">${B("▶ Start reading","ابدأ القراءة")}</button><button class="btn ghost" id="artog2">${S.hideAr?"إظهار الترجمة 👁":"إخفاء الترجمة 🙈"}</button><button class="btn ghost" id="reset">${B("Start again","ابدأ من جديد (يمسح النجوم)")}</button></div></div>
+  <div class="grid">${[
+  ["read","📖 Read &amp; Listen","اقرأ القصة واسمع كل جملة مع الترجمة."],
+  ["words","🔊 Say the Words","٨ كلمات بمعانيها العربية وتدريب على النطق."],
+  ["cards","🃏 Flashcards","اقلب البطاقات وتذكّر الكلمات."],
+  ["fill","✏️ Fill in the Blank","ضع الكلمة المناسبة في الجملة."],
+  ["order","🔢 Put in Order","اسحب أحداث القصة ورتّبها."],
+  ["quiz","❓ Story Questions","أجب وتعلّم لماذا."],
+  ["think","💭 Big Question","أجب بكلماتك أنت."],
+  ["retell","📝 Retell","احكِ القصة بكلماتك."],
+  ["final","🏆 Final Check","اختبار نهائي لكل ما تعلمت."]].map(t=>`<button class="home-tile ${S.flags[t[0]]?"done":""}" data-k="${t[0]}"><b>${t[1]} ${S.flags[t[0]]?"✅":""}</b><span class="ar">${t[2]}</span></button>`).join("")}</div>`;
+  document.querySelectorAll(".home-tile").forEach(b=>b.onclick=()=>go(b.dataset.k));
+  document.getElementById("start").onclick=()=>go("read");
+  document.getElementById("artog2").onclick=()=>{S.hideAr=!S.hideAr;save();applyAr();R.home()};
+  document.getElementById("eqsay").onclick=()=>say(EQ+" "+EQ_TEXT);
+  document.getElementById("reset").onclick=()=>{if(confirm("هل تريد مسح كل النجوم والإجابات على هذا الجهاز؟")){S={stars:{},text:{},flags:{},hideAr:S.hideAr};save();updScore();ordList=null;fillDone={};cseen={};ci=0;pg=0;go("home")}};
+  if(!supportsTTS)app.insertAdjacentHTML("afterbegin",'<div class="fb no">هذا المتصفح لا يستطيع القراءة بصوت عالٍ. افتح الصفحة في Chrome أو Safari أو Edge لتسمع القصة.</div>');
+};
+
+/* READ */
+R.read=function(){
+  const P=PAGES[pg];
+  let id=0;
+  const body=P.p.map(par=>'<div class="par">'+par.map(s=>'<div class="sb"><span class="s" data-i="'+(id++)+'">'+hl(s[0])+'</span><div class="arl ar">'+s[1]+'</div></div>').join("")+"</div>").join("");
+  flatIdx=[].concat(...P.p).map(s=>s[0]);
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Page ${pg+1} of ${PAGES.length} · صفحة ${pg+1} من ${PAGES.length}</h2></div>
+  <span class="ar small">اضغط على أي جملة لتسمعها. اضغط على كلمة صفراء لتعرف معناها. الترجمة العربية تحت كل جملة.</span>
+  <div class="scene">${P.scene}</div>
+  ${pg===0?`<div class="card" style="background:var(--card2)"><h3>Starry Night</h3><b>Essential Question:</b> ${esc(EQ)}<br>${esc(EQ_TEXT)}<span class="ar">السؤال الأساسي: ${EQ_AR} ${EQ_TEXT_AR}</span></div>`:""}
+  <div class="story">${body}</div>
+  <div id="meaning" class="fb ok" style="display:none"></div>
+  <div class="fb sum"><b>ملخص الصفحة:</b> <span class="ar" style="display:inline">${P.ar}</span></div>
+  <div class="row" style="margin-top:8px">
+   <button class="btn" id="play">${B("▶ Read along","اقرأ معي")}</button><button class="btn alt" id="stop">${B("⏹ Stop","إيقاف")}</button>
+   <button class="btn ghost" id="speed">🐢 ${slow?"بطيء: يعمل":"بطيء: متوقف"}</button><button class="btn ghost" id="artog"></button>
+  </div>
+  <div id="pout"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px">
+   <button class="btn ghost" id="prev" ${pg===0?"disabled":""}>${B("◀ Back","السابق")}</button>
+   <button class="btn good" id="next">${pg===PAGES.length-1?B("Finish ✔","إنهاء"):B("Next page ▶","الصفحة التالية")}</button></div></div>`;
+  applyAr();
+  const spans=[...app.querySelectorAll(".s")];
+  const mark=i=>{spans.forEach(s=>s.classList.remove("now"));if(spans[i]){spans[i].classList.add("now");spans[i].scrollIntoView&&spans[i].scrollIntoView({block:"nearest",behavior:"smooth"})}};
+  const playBtn=document.getElementById("play");
+  const setPlay=on=>{playBtn.innerHTML=on?B("⏸ Pause","إيقاف مؤقت"):B("▶ Read along","اقرأ معي")};
+  function seq(i){
+    if(!playing)return;
+    if(i>=flatIdx.length){playing=false;mark(-1);setPlay(false);award("read:p"+pg,"⭐ استمعتَ للصفحة!");return}
+    mark(i);say(flatIdx[i],()=>seq(i+1));
+  }
+  playBtn.onclick=()=>{if(playing){playing=false;stopSay();mark(-1);setPlay(false);return}
+    playing=true;setPlay(true);seq(0)};
+  document.getElementById("stop").onclick=()=>{playing=false;stopSay();mark(-1);setPlay(false)};
+  document.getElementById("speed").onclick=e=>{slow=!slow;e.target.textContent="🐢 "+(slow?"بطيء: يعمل":"بطيء: متوقف")};
+  document.getElementById("artog").onclick=()=>{S.hideAr=!S.hideAr;save();applyAr()};
+  spans.forEach(s=>s.addEventListener("click",ev=>{
+    const vw=ev.target.closest(".vw");
+    if(vw){const v=V.find(x=>x.w===vw.dataset.w);const m=document.getElementById("meaning");m.style.display="block";m.innerHTML=`<b>${v.em} ${v.w}</b> = <span class="ar" style="display:inline">${v.ar}</span>`;say(v.w);return}
+    playing=false;setPlay(false);const i=+s.dataset.i;mark(i);say(flatIdx[i],()=>mark(-1));
+    const po=document.getElementById("pout");po.innerHTML='<button class="btn alt" id="try">'+B("🎤 Now you say it","الآن انطقها أنت")+'</button><div id="tr"></div>';
+    document.getElementById("try").onclick=()=>{stopSay();practiseBox(flatIdx[i],"readsay:"+pg+":"+i,document.getElementById("tr"))};
+  }));
+  document.getElementById("prev").onclick=()=>{playing=false;stopSay();pg--;R.read();window.scrollTo(0,0)};
+  document.getElementById("next").onclick=()=>{playing=false;stopSay();award("read:n"+pg);
+    if(pg===PAGES.length-1){pg=0;flag("read");app.innerHTML=`<div class="card"><div class="art">🎉</div><h2>You finished the story! · أنهيتَ القصة!</h2><p class="ar">الآن تعلّم الكلمات والعب الألعاب.</p><button class="btn good" id="gw">${B("Go to the Words ▶","اذهب إلى الكلمات")}</button><button class="btn ghost" id="ra">${B("Read again","اقرأ مرة أخرى")}</button><div class="card" style="background:var(--card2)"><h3>Retell</h3>${esc(RETELL)}<span class="ar">${RETELL_AR}</span></div></div>`;
+      document.getElementById("gw").onclick=()=>go("words");document.getElementById("ra").onclick=()=>R.read();return}
+    pg++;R.read();window.scrollTo(0,0)};
+};
+
+/* WORDS */
+R.words=function(){
+  app.innerHTML=`<div class="card"><h2>🔊 Say the Words · انطق الكلمات</h2><p class="ar">اضغط 🔊 لتسمع الكلمة، ثم اضغط 🎤 وانطقها. اضغط 🐢 للسماع ببطء. تحت كل كلمة معناها وجملة عربية فيها.</p>
+  <button class="btn ghost" id="speed">🐢 ${slow?"بطيء: يعمل":"بطيء: متوقف"}</button></div>`+
+  V.map((v,i)=>`<div class="card"><div class="vcard"><div><div class="w">${v.em} ${v.w}</div><span class="ar" style="font-size:1.4rem">${v.ar}</span></div>
+  <div><button class="btn" data-a="w" data-i="${i}">${B("🔊 Word","الكلمة")}</button><button class="btn alt" data-a="m" data-i="${i}">${B("🎤 Say it","انطقها")}</button></div></div>
+  <div style="margin-top:6px">“${hl(v.ex)}”</div>
+  <div class="ar arl2">${v.ax}</div>
+  <div class="row"><button class="btn ghost" data-a="s" data-i="${i}">${B("🔊 Sentence","الجملة")}</button><button class="btn ghost" data-a="ms" data-i="${i}">${B("🎤 Say sentence","انطق الجملة")}</button></div>
+  <div class="small">Think: ${esc(v.q)}<span class="ar">${v.aq}</span></div><div id="o${i}"></div></div>`).join("")+
+  `<div class="card"><button class="btn good" id="wdone">${B("I practised the words ✔","تدرّبتُ على الكلمات")}</button></div>`;
+  document.getElementById("speed").onclick=e=>{slow=!slow;e.target.textContent="🐢 "+(slow?"بطيء: يعمل":"بطيء: متوقف")};
+  app.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const v=V[+b.dataset.i],o=document.getElementById("o"+b.dataset.i),a=b.dataset.a;
+    if(a==="w")say(v.w);else if(a==="s")say(v.ex);
+    else if(a==="m"){stopSay();practiseBox(v.w,"word:"+v.w,o)}
+    else{stopSay();practiseBox(v.ex,"wsent:"+v.w,o)}});
+  document.getElementById("wdone").onclick=()=>{flag("words");award("words:done","⭐ تدرّبتَ على الكلمات!");go("cards")};
+};
+
+/* CARDS */
+let ci=0,cseen={};
+R.cards=function(){
+  const v=V[ci];
+  app.innerHTML=`<div class="card"><h2>🃏 Flashcards · بطاقات الكلمات</h2><div class="small">بطاقة ${ci+1} من ${V.length}. اضغط على البطاقة لتقلبها وترى المعنى.</div>
+  <div class="flip" id="fl"><div class="in"><div class="face front"><div style="font-size:3rem">${v.em}</div>${v.w}<div class="small" style="color:#4a2a50">اضغط للقلب ↻</div></div>
+  <div class="face back"><div class="big">${v.ar}</div><div>“${esc(v.ex)}”</div><div class="ar" style="font-size:1rem">${v.ax}</div></div></div></div>
+  <div class="row"><button class="btn" id="hear">${B("🔊 Hear","استمع")}</button><button class="btn ghost" id="know">${B("I know it 👍","أعرفها")}</button></div>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="pv" ${ci===0?"disabled":""}>◀</button><button class="btn good" id="nx">${ci===V.length-1?B("Finish ✔","إنهاء"):B("Next ▶","التالي")}</button></div>
+  <div class="bar"><div style="width:${Object.keys(cseen).length/V.length*100}%"></div></div></div>`;
+  const fl=document.getElementById("fl");
+  fl.onclick=()=>{fl.classList.toggle("f");cseen[ci]=1;if(fl.classList.contains("f"))say(v.w)};
+  document.getElementById("hear").onclick=()=>say(v.w);
+  document.getElementById("know").onclick=()=>award("card:"+v.w,"⭐ أنت تعرف «"+v.w+"»!");
+  document.getElementById("pv").onclick=()=>{ci--;R.cards()};
+  document.getElementById("nx").onclick=()=>{if(ci===V.length-1){ci=0;flag("cards");award("cards:done","⭐ أنهيتَ البطاقات!");go("fill")}else{ci++;R.cards()}};
+};
+
+/* FILL */
+const FILL=[
+["Ling was happy Josie was her ___.","neighbor","كانت لينغ سعيدة لأن جوزي ___ها. الكلمة المناسبة تعني «جار»."],
+["Mr. Cortes told the class to look at the ___ sky.","nighttime","الجملة تتحدث عن سماء الليل. الكلمة المناسبة تعني «وقت الليل»."],
+["The class ___ when they heard about the homework.","grumbled","الصف سمع عن الواجب فأصدر أصواتًا منزعجة. الكلمة المناسبة تعني «تذمّر»."],
+["The girls were ___ to be sleeping outdoors.","delighted","الفتاتان كانتا سعيدتين جدًا. الكلمة المناسبة تعني «مسرور جدًا»."],
+["“That's more stars than I ever ___ of.”","dreamed","هنا نريد فعلًا بمعنى «تخيّل / حلم». الكلمة المناسبة هي dreamed."],
+["“I really ___ looking at the stars.”","enjoy","لينغ تحب النظر إلى النجوم. الكلمة المناسبة تعني «يستمتع»."],
+["“It's funny that it's called ___.”","moonlight","الجملة تتحدث عن ضوء القمر. الكلمة المناسبة تعني «ضوء القمر»."],
+["“We have had an ___ already.”","adventure","نقول «an» قبل الكلمة التي تبدأ بحرف متحرك. الكلمة تعني «مغامرة»."]
+];
+let fillDone={};
+R.fill=function(){
+  app.innerHTML=`<div class="card"><h2>✏️ Fill in the Blank · أكمل الجملة</h2><p class="ar">اضغط على كلمة ثم اضغط على الفراغ المناسب. إذا أخطأتَ سنخبرك لماذا.</p>
+  <div class="chips" id="bank">${[...VW].sort().map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>
+  <div id="fb"></div>
+  ${FILL.map((f,i)=>`<div class="fill">${i+1}. ${esc(f[0]).replace("___",`<span class="blank" data-i="${i}">&nbsp;?&nbsp;</span>`)}</div>`).join("")}
+  <div id="fres"></div></div>`;
+  let selW=null,selB=null;
+  const bank=[...app.querySelectorAll(".chip")],blanks=[...app.querySelectorAll(".blank")];
+  const upd=()=>{bank.forEach(c=>{c.classList.toggle("sel",c.dataset.w===selW);c.classList.toggle("used",Object.values(fillDone).includes(c.dataset.w))});blanks.forEach(b=>b.classList.toggle("sel",+b.dataset.i===selB))};
+  Object.keys(fillDone).forEach(i=>{blanks[i].textContent=fillDone[i];blanks[i].classList.add("ok")});upd();
+  const nextBlank=()=>{const nx=blanks.findIndex(b=>!fillDone[b.dataset.i]);return nx<0?null:nx};
+  function tryIt(){
+    if(selW===null||selB===null)return;
+    const i=selB,w=selW,fb=document.getElementById("fb");
+    if(fillDone[i])return;
+    if(FILL[i][1]===w){fillDone[i]=w;blanks[i].textContent=w;blanks[i].classList.add("ok");
+      fb.innerHTML=`<div class="fb ok">✅ صحيح! «${esc(w)}» هي الكلمة المناسبة. <span class="ar">${esc(FILL[i][2])}</span></div>`;
+      say(FILL[i][0].replace("___",w));award("fill:"+i);selW=null;selB=nextBlank();
+      if(Object.keys(fillDone).length===FILL.length){flag("fill");document.getElementById("fres").innerHTML='<div class="fb ok">🎉 كل الإجابات صحيحة! الآن رتّب أحداث القصة.</div><button class="btn good" id="fn">'+B("Next ▶","التالي")+'</button>';document.getElementById("fn").onclick=()=>go("order")}
+    }else{
+      fb.innerHTML=`<div class="fb no">❌ ليست «${esc(w)}». اقرأ الجملة مرة أخرى: ${esc(FILL[i][0])}<br><span class="ar">تلميح: ${esc(FILL[i][2])} جرّب كلمة أخرى.</span></div>`;
+      blanks[i].animate&&blanks[i].animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:300});selW=null}
+    upd();
+  }
+  bank.forEach(c=>c.onclick=()=>{selW=c.dataset.w;say(selW);if(selB===null)selB=nextBlank();upd();tryIt()});
+  blanks.forEach(b=>b.onclick=()=>{selB=+b.dataset.i;upd();tryIt()});
+};
+
+/* ORDER */
+let ordList=null;
+R.order=function(){
+  if(!ordList){ordList=EVENTS.map((t,i)=>({t,i}));const sh=()=>{for(let k=ordList.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ordList[k],ordList[j]]=[ordList[j],ordList[k]]}};do sh();while(ordList.every((x,k)=>x.i===k))}
+  app.innerHTML=`<div class="card"><h2>🔢 Put the Story in Order · رتّب القصة</h2><p class="ar">اسحب المقبض ☰ (أو استخدم الأسهم ▲ ▼) لترتيب الأحداث كما حدثت في القصة، ثم اضغط «تحقق».</p>
+  <ul class="ord" id="ol"></ul>
+  <div class="row"><button class="btn good" id="chk">${B("Check my order ✔","تحقق من ترتيبي")}</button><button class="btn ghost" id="shuf">${B("Shuffle","اخلط")}</button></div><div id="ores"></div></div>`;
+  const ol=document.getElementById("ol");
+  function draw(){
+    ol.innerHTML=ordList.map((x,p)=>`<li data-i="${x.i}"><span class="grip" title="اسحب">☰</span><span class="num">${p+1}</span><span style="flex:1">${esc(x.t[0])}<span class="ar arl2 arl">${x.t[1]}</span></span><span class="ud"><button data-d="-1" aria-label="Move up">▲</button><button data-d="1" aria-label="Move down">▼</button></span></li>`).join("");
+    ol.querySelectorAll(".ud button").forEach(b=>b.onclick=()=>{const li=b.closest("li"),p=[...ol.children].indexOf(li),q=p+ +b.dataset.d;if(q<0||q>=ordList.length)return;[ordList[p],ordList[q]]=[ordList[q],ordList[p]];draw()});
+    ol.querySelectorAll(".grip").forEach(g=>g.addEventListener("pointerdown",startDrag));
+  }
+  function startDrag(e){
+    e.preventDefault();const li=e.target.closest("li");li.classList.add("drag");const g=e.target;try{g.setPointerCapture(e.pointerId)}catch(_){}
+    const move=ev=>{const items=[...ol.children].filter(x=>x!==li);let before=null;for(const it of items){const r=it.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){before=it;break}}
+      if(before)ol.insertBefore(li,before);else ol.appendChild(li);
+      if(ev.clientY<80)window.scrollBy(0,-12);if(ev.clientY>innerHeight-80)window.scrollBy(0,12)};
+    const up=()=>{g.removeEventListener("pointermove",move);g.removeEventListener("pointerup",up);g.removeEventListener("pointercancel",up);
+      const ids=[...ol.children].map(x=>+x.dataset.i);ordList=ids.map(i=>({t:EVENTS[i],i}));draw()};
+    g.addEventListener("pointermove",move);g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
+  }
+  draw();
+  document.getElementById("shuf").onclick=()=>{ordList=null;R.order()};
+  document.getElementById("chk").onclick=()=>{
+    const lis=[...ol.children];let right=0;
+    lis.forEach((li,p)=>{const ok=+li.dataset.i===p;li.classList.remove("ok","no");li.classList.add(ok?"ok":"no");if(ok)right++});
+    const res=document.getElementById("ores");
+    if(right===EVENTS.length){res.innerHTML='<div class="fb ok">🎉 ممتاز! رتّبتَ القصة كلها بشكل صحيح. اضغط على أي حدث لتسمعه.</div><button class="btn good" id="on">'+B("Next ▶","التالي")+'</button>';award("order:done","⭐ ترتيب القصة صحيح!");flag("order");award("order:bonus");
+      lis.forEach(li=>li.onclick=()=>say(EVENTS[+li.dataset.i][0]));document.getElementById("on").onclick=()=>go("quiz")}
+    else res.innerHTML=`<div class="fb no">${right} من ${EVENTS.length} في المكان الصحيح (باللون الأخضر). الأحداث الحمراء تحتاج إلى تحريك. تلميح: ماذا يحدث أولًا في المدرسة؟ وماذا يحدث أخيرًا بعد التلسكوب؟</div>`;
+  };
+};
+
+/* QUIZ engine */
+function runQuiz(list,keyp,onfinish,title){
+  let i=0,correct=0,firstTry={};
+  const box=document.createElement("div");app.appendChild(box);
+  function show(){
+    const q=list[i];
+    box.innerHTML=`<div class="card"><h2>${title}</h2><div class="small">سؤال ${i+1} من ${list.length}</div><div class="bar"><div style="width:${i/list.length*100}%"></div></div>
+    <h3 style="color:var(--ink);font-size:1.2rem">${esc(q.q)}</h3><button class="btn ghost" id="qs">${B("🔊 Read question","اقرأ السؤال")}</button>
+    <div id="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div id="qf"></div></div>`;
+    document.getElementById("qs").onclick=()=>say(q.q);
+    const opts=box.querySelectorAll(".opt");
+    opts.forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k,f=document.getElementById("qf");
+      if(k===q.a){b.classList.add("right");opts.forEach(x=>x.disabled=true);
+        if(!firstTry["w"+i]){correct++;award(keyp+":"+i)}
+        f.innerHTML=`<div class="fb ok ar">✅ ${esc(q.y)}</div><button class="btn good" id="qn">${i===list.length-1?B("See my result ▶","شاهد نتيجتك"):B("Next question ▶","السؤال التالي")}</button>`;
+        document.getElementById("qn").onclick=()=>{i++;if(i>=list.length)finish();else show()};
+      }else{firstTry["w"+i]=1;b.classList.add("wrong");b.disabled=true;
+        f.innerHTML=`<div class="fb no ar">❌ ${esc(q.n[k]||"ليست هذه الإجابة.")} حاول مرة أخرى!</div>`}
+    });
+  }
+  function finish(){box.innerHTML=`<div class="card"><div class="art">${correct>=list.length-1?"🏆":"👍"}</div><h2>أجبتَ ${correct} من ${list.length} من المحاولة الأولى!</h2><p class="ar">${correct===list.length?"رائع! درجة كاملة!":"عمل جيد! كل خطأ يساعدك على التعلّم."}</p><div id="after"></div></div>`;onfinish(correct,box.querySelector("#after"))}
+  show();
+}
+R.quiz=function(){
+  app.innerHTML=`<div class="card" style="margin-bottom:0"><span class="ar">اقرأ السؤال والخيارات (بالإنجليزية) واختر الإجابة. إذا أخطأتَ سنشرح لك السبب بالعربية، ثم حاول مرة أخرى.</span></div>`;
+  runQuiz(QUIZ,"quiz",(c,el)=>{flag("quiz");award("quiz:done");el.innerHTML='<button class="btn good" id="qq">'+B("Next: the Big Question ▶","التالي: السؤال الكبير")+'</button><button class="btn ghost" id="qr">'+B("Try again","حاول مرة أخرى")+'</button>';document.getElementById("qq").onclick=()=>go("think");document.getElementById("qr").onclick=()=>R.quiz()},"❓ Story Questions · أسئلة القصة");
+};
+
+/* THINK */
+R.think=function(){
+  app.innerHTML=`<div class="card"><h2>💭 The Big Question · السؤال الكبير</h2><h3 style="font-size:1.3rem">${esc(EQ)}</h3><div>${esc(EQ_TEXT)}</div><span class="ar">${EQ_AR} ${EQ_TEXT_AR} أجب بكلماتك أنت (يمكنك الكتابة بالإنجليزية بجمل بسيطة).</span>
+  <p class="small ar">فكّر في القصة: القمر، النجوم، الدب الأكبر، الشهاب. اكتب جملة أو جملتين. اضغط على الكلمات لتساعدك في البداية.</p>
+  <div class="chips">${["We can see","In the nighttime sky","the moon","stars","the Big Dipper","a shooting star"].map(t=>`<button class="chip">${t}</button>`).join("")}</div>
+  <textarea id="eq" style="min-height:120px" placeholder="Write your answer here... اكتب إجابتك هنا">${esc(S.text.eq||"")}</textarea>
+  <div class="row"><button class="btn good" id="sv">${B("💾 Save","احفظ")}</button><button class="btn alt" id="hr">${B("🔊 Hear my answer","اسمع إجابتي")}</button><span id="st" class="small"></span></div>
+  <div id="eqf"></div></div>`;
+  const ta=document.getElementById("eq");
+  document.querySelectorAll(".chips .chip").forEach(c=>c.onclick=()=>{ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+c.textContent+" ";ta.focus();S.text.eq=ta.value;save()});
+  document.getElementById("hr").onclick=()=>say(ta.value||"Write something first.");
+  ta.addEventListener("input",()=>{S.text.eq=ta.value;save()});
+  document.getElementById("sv").onclick=()=>{S.text.eq=ta.value;save();document.getElementById("st").textContent="تم الحفظ ✓ "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    const n=ta.value.trim().split(/\s+/).filter(Boolean).length;
+    const f=document.getElementById("eqf");
+    if(n<4){f.innerHTML='<div class="fb no ar">تم الحفظ. اكتب قليلًا أكثر: جملة كاملة على الأقل، مثل: We can see the moon and the stars.</div>';return}
+    const keys=["moon","star","dipper","shooting","planet","sun","telescope"].filter(k=>ta.value.toLowerCase().includes(k));
+    f.innerHTML=`<div class="fb ok ar">🌟 تفكير رائع! ${keys.length?"ذكرتَ: "+keys.join("، ")+". ":""}في القصة رأى الأطفال الهلال ونجومًا كثيرة والدب الأكبر وشهابًا.</div><button class="btn good" id="tn">${B("Next: Retell ▶","التالي: أعد السرد")}</button>`;
+    award("think:eq","⭐ أجبتَ عن السؤال الكبير!");flag("think");document.getElementById("tn").onclick=()=>go("retell")};
+};
+
+/* RETELL */
+R.retell=function(){
+  app.innerHTML=`<div class="card"><h2>📝 Retell the Story · أعد سرد القصة</h2><div class="card" style="background:var(--card2)"><b>Retell:</b> ${esc(RETELL)}<span class="ar">${RETELL_AR}</span></div>
+  <span class="ar">اكتب القصة بكلماتك بالترتيب. استخدم كلمات القصة الملوّنة! اضغط على الكلمات الصفراء لتساعدك على البدء.</span>
+  <div class="chips">${["First,","Next,","Then,","After that,","Finally,"].map(t=>`<button class="chip st">${t}</button>`).join("")}</div>
+  <textarea id="rt" placeholder="First, Josie and Ling ...">${esc(S.text.retell||"")}</textarea>
+  <div class="small" id="wc"></div>
+  <div class="small ar">حاول استخدام هذه الكلمات (تضيء عندما تستخدمها):</div><div class="chips" id="vc">${VW.map(w=>`<span class="chip" data-w="${w}" style="opacity:.45;cursor:default">${w}</span>`).join("")}</div>
+  <div class="row"><button class="btn good" id="sv">${B("💾 Save my retelling","احفظ إعادة السرد")}</button><button class="btn alt" id="hr">${B("🔊 Hear it","اسمعها")}</button><button class="btn ghost" id="cp">${B("📋 Copy","انسخ")}</button><span id="st" class="small"></span></div>
+  <details><summary>تحتاج مساعدة؟ شاهد الأحداث بالترتيب (Need help?)</summary><ol>${EVENTS.map(e=>"<li>"+esc(e[0])+'<span class="ar">'+e[1]+"</span></li>").join("")}</ol></details>
+  <div id="rf"></div></div>`;
+  const ta=document.getElementById("rt");
+  function upd(){const t=ta.value,n=t.trim().split(/\s+/).filter(Boolean).length;document.getElementById("wc").textContent=n+" كلمة (words)";
+    document.querySelectorAll("#vc .chip").forEach(c=>{const on=new RegExp("\\b"+c.dataset.w+"\\b","i").test(t);c.style.opacity=on?1:.45;c.style.outline=on?"3px solid var(--good)":"none"});return n}
+  ta.addEventListener("input",()=>{S.text.retell=ta.value;save();upd()});upd();
+  document.querySelectorAll(".st").forEach(c=>c.onclick=()=>{ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+c.textContent+" ";ta.focus();S.text.retell=ta.value;save();upd()});
+  document.getElementById("hr").onclick=()=>say(ta.value||"Write something first.");
+  document.getElementById("cp").onclick=()=>{try{navigator.clipboard.writeText(ta.value);pop("تم النسخ!")}catch(e){ta.select();document.execCommand("copy");pop("تم النسخ!")}};
+  document.getElementById("sv").onclick=()=>{S.text.retell=ta.value;save();document.getElementById("st").textContent="تم الحفظ ✓ "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    const n=upd(),used=VW.filter(w=>new RegExp("\\b"+w+"\\b","i").test(ta.value)).length,f=document.getElementById("rf");
+    if(n<25){f.innerHTML=`<div class="fb no ar">تم الحفظ. إعادة السرد قصيرة (${n} كلمة). أضف أحداثًا أكثر: المدرسة، الخيمة، التلسكوب، الشهاب.</div>`;return}
+    f.innerHTML=`<div class="fb ok ar">🌟 تم الحفظ! كتبتَ ${n} كلمة واستخدمتَ ${used} من كلمات القصة. ${used<4?"حاول استخدام كلمات أكثر من القصة في المرة القادمة.":"استخدام رائع لكلمات القصة!"}</div><button class="btn good" id="rn">${B("Final check ▶","الاختبار النهائي")}</button>`;
+    award("retell:text","⭐ تم حفظ إعادة السرد!");if(used>=4)award("retell:vocab");flag("retell");document.getElementById("rn").onclick=()=>go("final")};
+};
+
+/* FINAL */
+R.final=function(){
+  app.innerHTML=`<div class="card"><h2>🏆 Final Check · الاختبار النهائي</h2><span class="ar">أسئلة تجمع كل ما تعلّمته. الأسئلة بالإنجليزية والشرح بالعربية.</span></div>`;
+  runQuiz(FINAL,"final",(c,el)=>{
+    const items=[["read","قرأتَ القصة"],["words","تدرّبتَ على الكلمات"],["cards","البطاقات"],["fill","أكمل الجملة"],["order","ترتيب القصة"],["quiz","أسئلة القصة"],["think","السؤال الكبير"],["retell","إعادة السرد"]];
+    const left=items.filter(x=>!S.flags[x[0]]);
+    flag("final");award("final:done","🏆 أنهيتَ الاختبار النهائي!");
+    el.innerHTML=`<div class="cert"><div class="art">🌟</div><h2>شهادة تقدير</h2><p style="font-size:1.4rem">سادن</p><p>Starry Night · ${c}/${FINAL.length} · ⭐ ${total()}</p><span class="ar">إعداد د. محمد حمدي</span></div>
+    <div class="card" style="background:var(--card2)"><h3>قائمة إنجازاتك</h3>${items.map(x=>`<div class="ar">${S.flags[x[0]]?"✅":"⬜"} ${x[1]}</div>`).join("")}
+    ${left.length?'<p class="small ar">ارجع وأكمل المربعات الفارغة لتحصل على نجوم أكثر.</p>':'<p class="ar"><b>أنهيتَ كل شيء! 🎉</b></p>'}</div>
+    <button class="btn" id="fr">${B("Try the final check again","أعد الاختبار")}</button><button class="btn ghost" id="fh">${B("🏠 Home","الرئيسية")}</button>`;
+    document.getElementById("fr").onclick=()=>R.final();document.getElementById("fh").onclick=()=>go("home");
+  },"🏆 Final Check · الاختبار النهائي");
+};
+
+/* init */
+(function(){
+  const st=document.getElementById("stars");
+  for(let i=0;i<70;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*3)+"s";const z=1+Math.random()*2;s.style.width=s.style.height=z+"px";st.appendChild(s)}
+  updScore();applyAr();const k=location.hash.slice(1);go(R[k]?k:"home");
+})();
+</script>
+</body>
+</html>
